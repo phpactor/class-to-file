@@ -63,4 +63,17 @@ class SimpleClassToFileTest extends SimpleTestCase
         $candidates = $this->classToFile->classToFileCandidates(ClassName::fromString('Zog\\Foobar'));
         $this->assertEquals(FilePathCandidates::fromFilePaths([]), $candidates);
     }
+
+    public function testExcludePatterns(): void
+    {
+        $classToFile = new SimpleClassToFile($this->workspacePath(), [
+            $this->workspacePath() . '/lib/NamespaceHere/**/*',
+        ]);
+
+        $candidates = $classToFile->classToFileCandidates(ClassName::fromString('Acme\\NamespaceHere\\Hallo'));
+        $this->assertEquals(FilePathCandidates::fromFilePaths([]), $candidates);
+
+        $candidates = $classToFile->classToFileCandidates(ClassName::fromString('Acme\\Foobar'));
+        $this->assertCount(1, $candidates);
+    }
 }
